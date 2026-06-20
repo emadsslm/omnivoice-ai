@@ -1,0 +1,119 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OmniVoice AI - الرفيق الصوتي الشامل</title>
+    <script src="https://tailwindcss.com"></script>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="manifest" href="public/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #020617; color: #f8fafc; -webkit-tap-highlight-color: transparent; }
+        .orb { animation: pulse 2.5s infinite ease-in-out; }
+        .orb.listening { animation: listenPulse 0.4s infinite alternate; background: radial-gradient(circle, #ef4444 0%, #dc2626 100%); box-shadow: 0 0 35px #ef4444; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 25px rgba(79, 70, 229, 0.6); } 50% { transform: scale(1.08); box-shadow: 0 0 45px rgba(147, 51, 234, 0.8); } }
+        @keyframes listenPulse { 0% { transform: scale(1); } 100% { transform: scale(1.15); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 selection:bg-indigo-500">
+
+    <!-- الرأس -->
+    <header class="w-full text-center py-4 border-b border-slate-800/60">
+        <h1 class="text-2xl font-bold bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">OmniVoice AI</h1>
+        <p class="text-xs text-slate-400 mt-1">تطبيق صوتي مدمج للجوال والحاسوب بكافة المجالات</p>
+    </header>
+
+    <!-- أزرار اختيار الأطوار والمجالات -->
+    <div class="w-full max-w-md mx-auto grid grid-cols-3 gap-2 my-4">
+        <button onclick="setMode('general', 'أنت رفيق ذكي ومثقف شامل')" class="mode-btn p-3 rounded-xl flex flex-col items-center justify-center gap-1 bg-indigo-600 border border-transparent shadow-lg text-xs font-medium transform active:scale-95 transition-all">✨ عام</button>
+        <button onclick="setMode('education', 'أنت معلم صبور وخبير ومساعد دراسي')" class="mode-btn p-3 rounded-xl flex flex-col items-center justify-center gap-1 bg-slate-900 border border-slate-800 text-xs font-medium transform active:scale-95 transition-all">🎓 التعليم</button>
+        <button onclick="setMode('stories', 'أنت حكواتي مشوق وروائي بارع')" class="mode-btn p-3 rounded-xl flex flex-col items-center justify-center gap-1 bg-slate-900 border border-slate-800 text-xs font-medium transform active:scale-95 transition-all">📚 القصص</button>
+        <button onclick="setMode('sports', 'أنت محلل رياضي حماسي ومثقف كروي')" class="mode-btn p-3 rounded-xl flex flex-col items-center justify-center gap-1 bg-slate-900 border border-slate-800 text-xs font-medium transform active:scale-95 transition-all">⚽ الرياضة</button>
+        <button onclick="setMode('news', 'أنت مذيع أخبار محترف ورصين ومحلل أحداث')" class="mode-btn p-3 rounded-xl flex flex-col items-center justify-center gap-1 bg-slate-900 border border-slate-800 text-xs font-medium transform active:scale-95 transition-all">📰 الأخبار</button>
+        <button onclick="setMode('islamic', 'أنت مرشد ديني وقور خبير بالقرآن والعلوم الإسلامية')" class="mode-btn p-3 rounded-xl flex flex-col items-center justify-center gap-1 bg-slate-900 border border-slate-800 text-xs font-medium transform active:scale-95 transition-all">🕌 القرآن</button>
+    </div>
+
+    <!-- صندوق عرض الردود -->
+    <main class="w-full max-w-md mx-auto flex-1 flex flex-col items-center justify-center p-6 bg-slate-900/40 border border-slate-800/80 rounded-3xl backdrop-blur-xl shadow-2xl min-h-[220px] text-center relative overflow-hidden my-2">
+        <p id="ai-replied" class="text-md font-medium leading-relaxed max-h-[180px] overflow-y-auto px-2 text-slate-100">مرحباً بك! أنا رفيقك الذكي الشامل. اختر قسماً وتحدث معي مباشرة بالصوت والسماع من الجوال أو الحاسوب.</p>
+        <p id="user-said" class="text-[11px] text-indigo-400 mt-4 italic bg-indigo-950/40 px-3 py-1 rounded-full border border-indigo-900/30 hidden">قلتَ: ...</p>
+    </main>
+
+    <!-- زر الميكروفون السفلي -->
+    <footer class="w-full max-w-md mx-auto flex flex-col items-center justify-center gap-2 py-4">
+        <button id="orb-btn" onclick="toggleListening()" class="orb w-20 h-20 rounded-full flex items-center justify-center bg-gradient-to-tr from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-2xl transform active:scale-90 transition-all duration-300">
+            <svg id="mic-icon" class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 016 0v6a3 3 0 01-3 3z"></path></svg>
+        </button>
+        <p id="status-text" class="text-xs text-slate-500">اضغط على الميكروفون وتحدث معي مباشرة</p>
+    </footer>
+
+    <script>
+        let currentSystemPrompt = "أنت رفيق ذكي ومثقف شامل. يجب أن تتحدث وتجيب دائماً باللغة العربية الفصحى بشكل واضح ومختصر جداً ومناسب للسماع صوتاً وبدون رموز نجمات.";
+        let isListening = false;
+        
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('public/sw.js').catch(()=>{});
+        }
+
+        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.lang = 'ar-SA';
+        recognition.interimResults = false;
+
+        function setMode(mode, promptText) {
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.replace('bg-indigo-600', 'bg-slate-900'));
+            event.currentTarget.classList.replace('bg-slate-900', 'bg-indigo-600');
+            currentSystemPrompt = `أنت ${promptText}. يجب أن تتحدث وتجيب دائماً باللغة العربية الفصحى وبشكل واضح وموجز ومناسب تماماً للسماع صوتاً، وبأسلوب يناسب هذا المجال.`;
+            window.speechSynthesis.cancel();
+            document.getElementById('ai-replied').innerText = `تم التفعيل بنجاح. اضغط على الميكروفون وتحدث معي في مجال ${event.currentTarget.innerText.trim()}.`;
+        }
+
+        function toggleListening() {
+            if (typeof window !== 'undefined') window.speechSynthesis.cancel();
+            if (isListening) {
+                recognition.stop();
+            } else {
+                document.getElementById('user-said').classList.add('hidden');
+                recognition.start();
+                document.getElementById('orb-btn').classList.add('listening');
+                document.getElementById('status-text').innerText = "أنا أسمعك الآن، تفضل بالتحدث...";
+                isListening = true;
+            }
+        }
+
+        recognition.onresult = async (event) => {
+            const text = event.results[0][0].transcript;
+            document.getElementById('user-said').innerText = `قلتَ: ${text}`;
+            document.getElementById('user-said').classList.remove('hidden');
+            document.getElementById('ai-replied').innerText = "جاري التفكير والاستماع لردك...";
+            
+            try {
+                const res = await fetch('/api/anees', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text, systemPrompt: currentSystemPrompt })
+                });
+                const data = await res.json();
+                document.getElementById('ai-replied').innerText = data.reply;
+                
+                const utterance = new SpeechSynthesisUtterance(data.reply);
+                utterance.lang = 'ar-SA';
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                document.getElementById('ai-replied').innerText = "عذراً، حدثت مشكلة أثناء الاتصال بخادم الذكاء الاصطناعي.";
+            }
+        };
+
+        recognition.onend = () => {
+            document.getElementById('orb-btn').classList.remove('listening');
+            isListening = false;
+            if(document.getElementById('ai-replied').innerText === "جاري التفكير والاستماع لردك...") {
+                document.getElementById('status-text').innerText = "جاري معالجة الصوت...";
+            } else {
+                document.getElementById('status-text').innerText = "اضغط على الميكروفون وتحدث معي مباشرة";
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+﻿{
+  "name": "OmniVoice AI",
+  "short_name": "OmniVoice",
+  "description": "الرفيق الصوتي الذكي الشامل لكافة المجالات",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://icons8.com",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
